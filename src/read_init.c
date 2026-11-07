@@ -803,7 +803,7 @@ void nc_read_setup(struct read_state *r_state)
 	print_sort_text(wins->parent, r_state->sort);
 
 	if (r_state->sort == SORT_DATE) {
-		nc_read_loop(wins, fptr, &rs, rec_fpis, r_state->head, p_deque);
+		nc_read_loop(wins, fptr, &rs, rec_fpis, p_deque);
 	} else if (r_state->sort == SORT_CATG) {
 		bfptr = open_budget_csv("r");
 		nc_read_budget_loop(wins, fptr, bfptr, &rs, rec_fpis, r_state->head, p_deque); 

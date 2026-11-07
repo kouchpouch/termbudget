@@ -42,6 +42,7 @@
  * exist. */
 
 #define GRAPH_LENGTH 30
+#define SIDEBAR_CATEGORY_HEIGHT 4
 
 struct bar_graph_dimensions {
 	/* For terminal symbols */
@@ -364,7 +365,16 @@ static int get_sidebar_data(struct sidebar_deque *deque,
 	return 0;
 }
 
-struct sidebar_deque create_sidebar_deque(struct catg_node *head)
+static inline size_t get_sidebar_deque_end(struct sidebar_deque *deque)
+{
+	int y = getmaxy(deque->wptr);
+	if (y < 0) {
+		return 0;
+	}
+	return (size_t)(y / SIDEBAR_CATEGORY_HEIGHT);
+}
+
+static struct sidebar_deque create_sidebar_deque(struct catg_node *head)
 {
 	struct sidebar_deque deque = { 0 };
 	size_t n_nodes = get_total_nodes(head);
@@ -375,7 +385,7 @@ struct sidebar_deque create_sidebar_deque(struct catg_node *head)
 	deque = (struct sidebar_deque) {
 		.data = malloc(sizeof(struct sidebar_catg_data) * n_nodes),
 		.start = 0,
-		.end = n_nodes - 1,
+		.end = 0,
 		.len = n_nodes,
 		.begin_node = 0
 	};
@@ -393,28 +403,54 @@ struct sidebar_deque create_sidebar_deque(struct catg_node *head)
 	return deque;
 }
 
-int init_sidebar_body(struct sidebar_deque *deque)
+void sidebar_update(struct sidebar_deque *deque)
 {
 	if (deque == NULL) {
-		return 0;
+		return;
 	}
 	size_t index = deque->start;
-	int n_displayed = 0;
 	int print_row = 0;
 
-	wclear(deque->wptr);
+	werase(deque->wptr);
 
-	while (print_row < getmaxy(deque->wptr) - 4) {
+	while (print_row < getmaxy(deque->wptr) - SIDEBAR_CATEGORY_HEIGHT) {
 		print_row += print_body_categories(deque, index, print_row);
 		print_row += print_body_graphs_and_values(deque, index, print_row);
 		index++;
-		if (index > deque->len) {
+		if (index > deque->len - 1) {
+			deque->end = deque->len - 1;
 			break;
 		}
 	}
 
 	wrefresh(deque->wptr);
-	return n_displayed;
+}
+
+int sidebar_scroll(struct sidebar_deque *deque, enum scroll_direction scroll)
+{
+	if (deque == NULL) {
+		return 0;
+	}
+	int retval = 0;
+
+	if (scroll == SCROLL_NEXT && deque->end + 1 > deque->len) {
+		return retval;
+	} else if (scroll == SCROLL_PREV && deque->start == 0) {
+		return retval;
+	}
+
+	if (scroll == SCROLL_NEXT) {
+		deque->end   += 1;
+		deque->start += 1;
+		retval = 1;
+	} else {
+		deque->end 	 -= 1;
+		deque->start -= 1;
+		retval = 1;
+	}
+
+	sidebar_update(deque);
+	return retval;
 }
 
 /* Prints financial information in the sidebar parent window */

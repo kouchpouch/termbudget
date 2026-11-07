@@ -57,8 +57,6 @@ struct scroll_vars {
 	struct vec_generic		*negative_catgs; /* Tracks over-budget catgs */
 
 	struct read_wins		*wins;
-	/* sidebar_idx holds the total size of the data that can be shown. */
-	size_t 					sidebar_idx;
 	int 					total_rows; /* Total rows drawn on screen */
 	int 					displayed; 
 	int 					select_idx;
@@ -1088,7 +1086,7 @@ void nc_read_budget_loop(struct read_wins *wins,
 		rs->scroll_back = 0;
 	}
 
-	init_sidebar_body(sidebar_deque);
+	sidebar_update(sidebar_deque);
 
 	while (c != KEY_F(QUIT) && c != '\n' && c != '\r') {
 		wrefresh(wins->data);
@@ -1141,7 +1139,7 @@ void nc_read_budget_loop(struct read_wins *wins,
 
 		case ('?'):
 			subwin_y = show_help_subwindow();
-			init_sidebar_body(sidebar_deque);
+			sidebar_update(sidebar_deque);
 			refresh_budget_loop(head, &s_vars, rfptr, bfptr, subwin_y);
 			break;
 
@@ -1151,7 +1149,7 @@ void nc_read_budget_loop(struct read_wins *wins,
 				fseek(rfptr, tmp->data->data[s_vars.catg_data], SEEK_SET);
 				line = fgets(linebuff, sizeof(linebuff), rfptr);
 				subwin_y = show_detail_subwindow(line);
-				init_sidebar_body(sidebar_deque);
+				sidebar_update(sidebar_deque);
 				refresh_budget_loop(head, &s_vars, rfptr, bfptr, subwin_y);
 			}
 			c = 0;
@@ -1204,19 +1202,12 @@ void nc_read_budget_loop(struct read_wins *wins,
 
 		/* TODO: FIX! This is slow, stupid, and flashses the screen. */
 		case ('['):
-			if (s_vars.sidebar_idx > 0) {
-				s_vars.sidebar_idx--;
-				init_sidebar_body(sidebar_deque);
-			}
+			sidebar_scroll(sidebar_deque, SCROLL_PREV);
 			break;
 
 		/* TODO: FIX! This is slow, stupid, and flashses the screen. */
 		case (']'):
-			tmp = get_node_by_idx(head, s_vars.sidebar_idx);
-			if (tmp->next != NULL) {
-				s_vars.sidebar_idx++;
-				init_sidebar_body(sidebar_deque);
-			}
+			sidebar_scroll(sidebar_deque, SCROLL_NEXT);
 			break;
 
 		case ('A'):
@@ -1359,7 +1350,6 @@ void nc_read_loop(struct read_wins *wins,
 				  FILE *fptr, 
 				  struct record_select *rs, 
 				  struct vec_d *records,
-				  struct catg_node *head,
 				  struct sidebar_deque *sidebar_deque)
 {
 	struct num_buffer numbuf;
@@ -1372,7 +1362,6 @@ void nc_read_loop(struct read_wins *wins,
 		.wins = wins,
 		.sidebar_exists = (wins->sidebar_parent) ? true : false,
 	};
-	struct catg_node *tmp = NULL;
 	s_vars.vr->first = 1;
 	char linebuff[LINE_BUFFER] = { 0 };
 	int c = 0;
@@ -1474,18 +1463,11 @@ void nc_read_loop(struct read_wins *wins,
 
 
 		case ('['):
-			if (s_vars.sidebar_idx > 0) {
-				s_vars.sidebar_idx--;
-				init_sidebar_body(sidebar_deque);
-			}
+			sidebar_scroll(sidebar_deque, SCROLL_PREV); 
 			break;
 
 		case (']'):
-			tmp = get_node_by_idx(head, s_vars.sidebar_idx);
-			if (tmp->next != NULL) {
-				s_vars.sidebar_idx++;
-				init_sidebar_body(sidebar_deque);
-			}
+			sidebar_scroll(sidebar_deque, SCROLL_NEXT); 
 			break;
 
 		case ('A'):

@@ -31,7 +31,6 @@ void nc_read_loop(struct read_wins *wins,
 				  FILE *fptr, 
 				  struct record_select *rs, 
 				  struct vec_d *records,
-				  struct catg_node *head,
 				  struct sidebar_deque *sidebar_deque);
 
 void nc_read_budget_loop(struct read_wins *wins,

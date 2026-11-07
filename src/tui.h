@@ -81,6 +81,11 @@ enum menukeys {
 	NO_RCRD
 };
 
+enum scroll_direction {
+	SCROLL_NEXT,
+	SCROLL_PREV
+};
+
 struct read_wins {
 	WINDOW *parent;
 	WINDOW *data; /* Non-sidebar data window */

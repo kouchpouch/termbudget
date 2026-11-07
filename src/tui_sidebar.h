@@ -39,9 +39,9 @@ struct sidebar_deque {
 
 int create_sidebar_windows(struct read_wins *wins);
 
-/* Draws in all of the data for the sidebar body inside of window 'wptr' using
- * data from 'nodes', beginning at node 'i'. */
-int init_sidebar_body(struct sidebar_deque *deque);
+void sidebar_update(struct sidebar_deque *deque);
+
+int sidebar_scroll(struct sidebar_deque *deque, enum scroll_direction scroll);
 
 void draw_parent_box_with_sidebar(WINDOW *wptr);
 
