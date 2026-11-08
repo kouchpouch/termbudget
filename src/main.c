@@ -478,7 +478,10 @@ int main(int argc, char **argv)
 		}
 	}
 
+#if defined(NCURSES_VERSION_MAJOR) && defined(NCURSES_VERSION_MINOR) && ((NCURSES_VERSION_MAJOR == 6) && (NCURSES_VERSION_MINOR >= 1))
 	reset_color_pairs();
+#endif // Ncurses version check
+
 	endwin();
 	return 0;
 }
