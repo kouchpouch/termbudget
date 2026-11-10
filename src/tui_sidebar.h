@@ -34,7 +34,6 @@ struct sidebar_deque {
 	size_t start;
 	size_t end;
 	size_t len;
-	size_t begin_node;
 };
 
 int create_sidebar_windows(struct read_wins *wins);
@@ -49,4 +48,4 @@ struct sidebar_deque sidebar_create(struct read_wins *wins,
 									struct vec_d *records,
 									struct catg_node *head);
 
-#endif
+#endif // TUI_SIDEBAR_H
