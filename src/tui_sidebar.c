@@ -362,16 +362,7 @@ static int get_sidebar_data(struct sidebar_deque *deque,
 		curr = curr->next;
 	}
 
-	return 0;
-}
-
-static inline size_t get_sidebar_deque_end(struct sidebar_deque *deque)
-{
-	int y = getmaxy(deque->wptr);
-	if (y < 0) {
-		return 0;
-	}
-	return (size_t)(y / SIDEBAR_CATEGORY_HEIGHT);
+return 0;
 }
 
 static struct sidebar_deque create_sidebar_deque(struct catg_node *head)
@@ -387,7 +378,6 @@ static struct sidebar_deque create_sidebar_deque(struct catg_node *head)
 		.start = 0,
 		.end = 0,
 		.len = n_nodes,
-		.begin_node = 0
 	};
 
 	if (deque.data == NULL) {
@@ -417,8 +407,7 @@ void sidebar_update(struct sidebar_deque *deque)
 		print_row += print_body_categories(deque, index, print_row);
 		print_row += print_body_graphs_and_values(deque, index, print_row);
 		index++;
-		if (index > deque->len - 1) {
-			deque->end = deque->len - 1;
+		if (index >= deque->len) {
 			break;
 		}
 	}
@@ -433,7 +422,7 @@ int sidebar_scroll(struct sidebar_deque *deque, enum scroll_direction scroll)
 	}
 	int retval = 0;
 
-	if (scroll == SCROLL_NEXT && deque->end + 1 > deque->len) {
+	if (scroll == SCROLL_NEXT && deque->end + 1 >= deque->len) {
 		return retval;
 	} else if (scroll == SCROLL_PREV && deque->start == 0) {
 		return retval;
