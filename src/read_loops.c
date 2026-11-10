@@ -1200,12 +1200,10 @@ void nc_read_budget_loop(struct read_wins *wins,
 			} 
 			break;
 
-		/* TODO: FIX! This is slow, stupid, and flashses the screen. */
 		case ('['):
 			sidebar_scroll(sidebar_deque, SCROLL_PREV);
 			break;
 
-		/* TODO: FIX! This is slow, stupid, and flashses the screen. */
 		case (']'):
 			sidebar_scroll(sidebar_deque, SCROLL_NEXT);
 			break;
