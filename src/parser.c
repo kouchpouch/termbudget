@@ -249,7 +249,7 @@ int seek_beyond_header(FILE *fptr)
 	}
 
 	int i = 0;
-	char c = getc(fptr);
+	int c = getc(fptr);
 	while (c != '\n' && c != EOF) {
 		c = getc(fptr);
 		i++;
@@ -266,7 +266,7 @@ int get_num_fields(FILE *fptr)
 	int n = 1;
 	rewind(fptr);
 
-	char c;
+	int c;
 	do {
 		c = fgetc(fptr);
 		if (c == ',') {
